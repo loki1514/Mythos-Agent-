@@ -1,0 +1,43 @@
+# Render deployment configuration
+# See: https://render.com/docs/blueprint-spec
+#
+# Usage:
+#   1. Push this repo to GitHub
+#   2. Create a new Blueprint on Render pointing to this file
+#   3. Set secret env vars in the Render dashboard
+#
+# NOTE: The agent worker is NOT started by this service.
+# It should be deployed as a separate Background Worker on Render,
+# or run both processes under a process manager (e.g. supervisord)
+# inside a single service.
+
+services:
+  - type: web
+    name: facility-voice-agent
+    runtime: docker
+    plan: standard
+    branch: main
+    dockerfilePath: ./Dockerfile
+    envVars:
+      # --- Public env vars (safe to commit) ---
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: PORT
+        value: "8000"
+      - key: HOST
+        value: "0.0.0.0"
+
+      # --- Secret env vars -- set via Render dashboard ---
+      # DO NOT commit real values here. Use Render's "Environment"
+      # tab to add these securely.
+      #
+      # LIVEKIT_URL
+      # LIVEKIT_API_KEY
+      # LIVEKIT_API_SECRET
+      # DEEPGRAM_API_KEY
+      # GOOGLE_API_KEY
+      # SUPABASE_URL
+      # SUPABASE_KEY
+      # SUPABASE_JWT_SECRET
+    healthCheckPath: /health
+    autoDeploy: true
